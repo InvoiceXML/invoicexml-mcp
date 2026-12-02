@@ -171,7 +171,7 @@ public sealed class TransformInvoiceTool
         if (exclusive is not null)
             return exclusive;
 
-        var (bytes, inputError) = await ResolvePdfAsync(pdfUrl, pdfBase64, slug, cancellationToken).ConfigureAwait(false);
+        var (bytes, inputError) = await DocumentInput.ResolvePdfAsync(_fetcher, pdfUrl, pdfBase64, slug, cancellationToken).ConfigureAwait(false);
         if (inputError is not null)
             return inputError;
 
@@ -193,47 +193,5 @@ public sealed class TransformInvoiceTool
                 : $"Transformed the source PDF into a {slug} invoice ({artifact.Content.Length:N0} bytes) as {artifact.FileName}. " +
                   $"The {slug} XML is included inline below. " + ReviewReminder,
             cancellationToken).ConfigureAwait(false);
-    }
-
-    // Resolves the PDF from URL or base64 to bytes, applying the incomplete-PDF
-    // safety net before any API call. Shared shape with the extract/convert tools.
-    private async Task<(byte[]? Bytes, CallToolResult? Error)> ResolvePdfAsync(
-        string? pdfUrl, string? pdfBase64, string slug, CancellationToken ct)
-    {
-        byte[] bytes;
-        if (!string.IsNullOrWhiteSpace(pdfUrl))
-        {
-            var (fetched, error) = await ArtifactTools
-                .FetchUrlAsync(_fetcher, pdfUrl, "pdfUrl", slug, ct)
-                .ConfigureAwait(false);
-            if (error is not null)
-                return (null, error);
-            bytes = fetched!;
-        }
-        else
-        {
-            try
-            {
-                bytes = Convert.FromBase64String(pdfBase64!);
-            }
-            catch (FormatException)
-            {
-                return (null, ArtifactTools.InputError("INPUT-BASE64",
-                    "pdfBase64 is not valid base64. Use standard base64 (no chunking, no URL-safe alphabet). " +
-                    "For anything but a small file, pass a public https:// URL via pdfUrl instead.",
-                    ["pdfBase64"], slug));
-            }
-        }
-
-        if (PdfSniffer.IsIncompletePdf(bytes))
-        {
-            return (null, ArtifactTools.InputError("INPUT-INCOMPLETE-PDF",
-                $"Received {bytes.Length:N0} bytes that start like a PDF but have no %%EOF trailer: " +
-                "the file is truncated or was reconstructed. If you don't have the real file bytes, " +
-                "do not rebuild them: pass a public https:// URL via pdfUrl instead.",
-                ["pdfBase64", "pdfUrl"], slug));
-        }
-
-        return (bytes, null);
     }
 }

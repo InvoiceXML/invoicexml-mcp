@@ -66,8 +66,8 @@ InvoiceXml.Mcp.Core  --ProjectReference-->  InvoiceXml.Mcp.Host
 ## Tools (current MCP surface)
 
 `create_invoice`, `validate_xml_invoice`, `validate_pdf_invoice`,
-`render_validation_report`, `render_invoice`, `extract_invoice`, `embed_invoice`,
-`email_invoice`, `email_embedded_invoice`, `convert_invoice`, `transform_invoice`,
+`render_validation_report`, `render_invoice`, `extract_invoice`, `detect_invoice_file`,
+`embed_invoice`, `email_invoice`, `email_embedded_invoice`, `convert_invoice`, `transform_invoice`,
 `create_order`, `validate_order`, `get_account`.
 
 The `InvoiceDocument` model mirrors the API's `InvoiceDocument` field for field

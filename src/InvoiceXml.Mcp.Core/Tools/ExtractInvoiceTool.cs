@@ -75,17 +75,11 @@ public sealed class ExtractInvoiceTool
     {
         var slug = target.ToString().ToLowerInvariant();
 
-        var exclusive = ArtifactTools.ValidateExactlyOne(
-        [
-            ("pdfUrl", !string.IsNullOrWhiteSpace(pdfUrl)),
-            ("pdfBase64", !string.IsNullOrWhiteSpace(pdfBase64)),
-            ("xml", !string.IsNullOrWhiteSpace(xml)),
-            ("xmlUrl", !string.IsNullOrWhiteSpace(xmlUrl)),
-        ], slug);
+        var exclusive = DocumentInput.ValidateExactlyOne(pdfUrl, pdfBase64, xml, xmlUrl, slug);
         if (exclusive is not null)
             return exclusive;
 
-        var providedXml = !string.IsNullOrWhiteSpace(xml) || !string.IsNullOrWhiteSpace(xmlUrl);
+        var providedXml = DocumentInput.IsXmlInput(xml, xmlUrl);
         if (providedXml && target == ExtractTarget.Xml)
         {
             return ArtifactTools.InputError("INPUT-SOURCE-MISMATCH",
@@ -94,45 +88,15 @@ public sealed class ExtractInvoiceTool
                 ["xml", "xmlUrl"], slug);
         }
 
-        byte[] content;
-        string contentType;
-        string fileName;
-
-        if (providedXml)
-        {
-            string xmlText;
-            if (!string.IsNullOrWhiteSpace(xml))
-            {
-                xmlText = xml;
-            }
-            else
-            {
-                var (fetched, error) = await ArtifactTools
-                    .FetchUrlAsync(_fetcher, xmlUrl!, "xmlUrl", slug, cancellationToken)
-                    .ConfigureAwait(false);
-                if (error is not null)
-                    return error;
-                xmlText = ArtifactTools.DecodeUtf8(fetched!);
-            }
-
-            content = System.Text.Encoding.UTF8.GetBytes(xmlText);
-            contentType = "application/xml";
-            fileName = "invoice.xml";
-        }
-        else
-        {
-            var (bytes, inputError) = await ResolvePdfAsync(pdfUrl, pdfBase64, slug, cancellationToken).ConfigureAwait(false);
-            if (inputError is not null)
-                return inputError;
-
-            content = bytes!;
-            contentType = "application/pdf";
-            fileName = "invoice.pdf";
-        }
+        var (document, inputError) = await DocumentInput
+            .ResolveAsync(_fetcher, pdfUrl, pdfBase64, xml, xmlUrl, slug, cancellationToken)
+            .ConfigureAwait(false);
+        if (inputError is not null)
+            return inputError;
 
         return await ArtifactTools.ExecuteAsync(
             slug,
-            () => _client.ExtractAsync(target, content, contentType, fileName, cancellationToken),
+            () => _client.ExtractAsync(target, document!.Content, document.ContentType, document.FileName, cancellationToken),
             artifact => target switch
             {
                 ExtractTarget.Json =>
@@ -145,47 +109,5 @@ public sealed class ExtractInvoiceTool
                     $"Extracted the embedded CII XML ({artifact.Content.Length:N0} bytes) from the PDF as {artifact.FileName}. The XML is included inline below.",
             },
             cancellationToken).ConfigureAwait(false);
-    }
-
-    // Resolves the PDF from URL or base64 to bytes, applying the incomplete-PDF
-    // safety net before any API call. Shared shape with the validate/convert tools.
-    private async Task<(byte[]? Bytes, CallToolResult? Error)> ResolvePdfAsync(
-        string? pdfUrl, string? pdfBase64, string slug, CancellationToken ct)
-    {
-        byte[] bytes;
-        if (!string.IsNullOrWhiteSpace(pdfUrl))
-        {
-            var (fetched, error) = await ArtifactTools
-                .FetchUrlAsync(_fetcher, pdfUrl, "pdfUrl", slug, ct)
-                .ConfigureAwait(false);
-            if (error is not null)
-                return (null, error);
-            bytes = fetched!;
-        }
-        else
-        {
-            try
-            {
-                bytes = Convert.FromBase64String(pdfBase64!);
-            }
-            catch (FormatException)
-            {
-                return (null, ArtifactTools.InputError("INPUT-BASE64",
-                    "pdfBase64 is not valid base64. Use standard base64 (no chunking, no URL-safe alphabet). " +
-                    "For anything but a small file, pass a public https:// URL via pdfUrl instead.",
-                    ["pdfBase64"], slug));
-            }
-        }
-
-        if (PdfSniffer.IsIncompletePdf(bytes))
-        {
-            return (null, ArtifactTools.InputError("INPUT-INCOMPLETE-PDF",
-                $"Received {bytes.Length:N0} bytes that start like a PDF but have no %%EOF trailer: " +
-                "the file is truncated or was reconstructed. If you don't have the real file bytes, " +
-                "do not rebuild them: pass a public https:// URL via pdfUrl instead.",
-                ["pdfBase64", "pdfUrl"], slug));
-        }
-
-        return (bytes, null);
     }
 }

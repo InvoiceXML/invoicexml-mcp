@@ -71,6 +71,16 @@ public class ToolSchemaTests
         Assert.Equal(["de", "en", "fr"], EnumValues(node).Order().ToArray());
     }
 
+    // detect_invoice_file takes the same four file inputs as extract_invoice and nothing else.
+    [Fact]
+    public void DetectInvoiceFile_SchemaAdvertisesTheFourFileInputsOnly()
+    {
+        var schema = InputSchema<DetectInvoiceFileTool>(nameof(DetectInvoiceFileTool.DetectInvoiceFileAsync));
+
+        var names = schema.GetProperty("properties").EnumerateObject().Select(p => p.Name).Order().ToArray();
+        Assert.Equal(["pdfBase64", "pdfUrl", "xml", "xmlUrl"], names);
+    }
+
     [Fact]
     public void CreateInvoice_SchemaNoLongerAdvertisesRemovedXRechnungVersion()
     {
@@ -184,6 +194,7 @@ public class ToolSchemaTests
     [Theory]
     [InlineData(typeof(ValidatePdfInvoiceTool), nameof(ValidatePdfInvoiceTool.ValidatePdfAsync))]
     [InlineData(typeof(ExtractInvoiceTool), nameof(ExtractInvoiceTool.ExtractInvoiceAsync))]
+    [InlineData(typeof(DetectInvoiceFileTool), nameof(DetectInvoiceFileTool.DetectInvoiceFileAsync))]
     [InlineData(typeof(TransformInvoiceTool), nameof(TransformInvoiceTool.TransformInvoiceAsync))]
     [InlineData(typeof(ValidateOrderTool), nameof(ValidateOrderTool.ValidateOrderAsync))]
     [InlineData(typeof(EmbedInvoiceTool), nameof(EmbedInvoiceTool.EmbedInvoiceAsync))]

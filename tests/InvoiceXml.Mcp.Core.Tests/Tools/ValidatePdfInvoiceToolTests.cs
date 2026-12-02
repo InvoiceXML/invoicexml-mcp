@@ -186,6 +186,10 @@ public class ValidatePdfInvoiceToolTests
             ExtractTarget target, byte[] content, string contentType, string fileName, CancellationToken ct = default)
             => throw new NotImplementedException();
 
+        public Task<Models.ExtractMetaResult> ExtractMetaAsync(
+            byte[] content, string contentType, string fileName, CancellationToken ct = default)
+            => throw new NotImplementedException();
+
         public Task<Models.DocumentArtifact> EmbedAsync(
             PdfInvoiceFormat format, byte[] pdf, string ciiXml, IReadOnlyList<ExtraRuleset>? rules, ValidationLanguage? validationLanguage, CancellationToken ct = default)
             => throw new NotImplementedException();

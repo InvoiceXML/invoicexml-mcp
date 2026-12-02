@@ -286,6 +286,32 @@ internal sealed class HttpInvoiceXmlClient : IInvoiceXmlClient
         return SendForArtifactAsync(path, form, defaultName, cancellationToken);
     }
 
+    public async Task<ExtractMetaResult> ExtractMetaAsync(
+        byte[] content,
+        string contentType,
+        string fileName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (content.Length == 0)
+            throw new ArgumentException("Content bytes must not be empty.", nameof(content));
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+
+        using var form = new MultipartFormDataContent();
+        form.Add(FilePart(content, contentType), "file", fileName);
+
+        using var response = await _http.PostAsync($"{ApiVersionPrefix}/extract/meta", form, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+
+        var meta = await response.Content
+            .ReadFromJsonAsync<ExtractMetaResult>(InvoiceXmlJsonOptions.Default, cancellationToken)
+            .ConfigureAwait(false);
+
+        return meta ?? throw new InvalidOperationException(
+            "InvoiceXML API returned an empty file detection response.");
+    }
+
     public Task<DocumentArtifact> EmbedAsync(
         PdfInvoiceFormat format,
         byte[] pdf,

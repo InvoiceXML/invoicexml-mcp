@@ -645,6 +645,65 @@ public class HttpInvoiceXmlClientTests
     }
 
     [Fact]
+    public async Task ExtractMetaAsync_PostsFileToMetaRouteAndParsesAllSevenFields()
+    {
+        var handler = new StubHttpMessageHandler(StubHttpMessageHandler.Json(HttpStatusCode.OK,
+            """
+            {"type":"hybrid-pdf","isEInvoice":true,"syntax":"cii","profile":"en16931",
+             "customizationId":"urn:cen.eu:en16931:2017","validateWith":"/v1/validate/zugferd","hasAttachments":true}
+            """));
+        var client = new HttpInvoiceXmlClient(BuildClient(handler));
+
+        var meta = await client.ExtractMetaAsync(
+            new byte[] { 0x25, 0x50, 0x44, 0x46 }, "application/pdf", "invoice.pdf", CancellationToken.None);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest!.Method);
+        Assert.Equal("/v1/extract/meta", handler.LastRequest.RequestUri!.AbsolutePath);
+        Assert.StartsWith("multipart/form-data", handler.LastRequest.Content!.Headers.ContentType!.MediaType);
+        Assert.Contains("name=file", handler.LastRequestBody);
+        Assert.Equal("hybrid-pdf", meta.Type);
+        Assert.True(meta.IsEInvoice);
+        Assert.Equal("cii", meta.Syntax);
+        Assert.Equal("en16931", meta.Profile);
+        Assert.Equal("urn:cen.eu:en16931:2017", meta.CustomizationId);
+        Assert.Equal("/v1/validate/zugferd", meta.ValidateWith);
+        Assert.True(meta.HasAttachments);
+    }
+
+    [Fact]
+    public async Task ExtractMetaAsync_NotAnEInvoice_ParsesNullsAndFalse()
+    {
+        var handler = new StubHttpMessageHandler(StubHttpMessageHandler.Json(HttpStatusCode.OK,
+            """
+            {"type":"other","isEInvoice":false,"syntax":null,"profile":null,
+             "customizationId":null,"validateWith":null,"hasAttachments":false}
+            """));
+        var client = new HttpInvoiceXmlClient(BuildClient(handler));
+
+        var meta = await client.ExtractMetaAsync(
+            "hello"u8.ToArray(), "application/pdf", "invoice.pdf", CancellationToken.None);
+
+        Assert.Equal("other", meta.Type);
+        Assert.False(meta.IsEInvoice);
+        Assert.Null(meta.Syntax);
+        Assert.Null(meta.ValidateWith);
+        Assert.False(meta.HasAttachments);
+    }
+
+    [Fact]
+    public async Task ExtractMetaAsync_ErrorStatus_ThrowsApiException()
+    {
+        var handler = new StubHttpMessageHandler(StubHttpMessageHandler.Json(HttpStatusCode.BadRequest,
+            """{"errorCode":4007,"detail":"The PDF could not be opened."}"""));
+        var client = new HttpInvoiceXmlClient(BuildClient(handler));
+
+        var ex = await Assert.ThrowsAsync<InvoiceXmlApiException>(() => client.ExtractMetaAsync(
+            new byte[] { 0x25, 0x50, 0x44, 0x46 }, "application/pdf", "invoice.pdf", CancellationToken.None));
+
+        Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
+    }
+
+    [Fact]
     public async Task ValidationReportPdfAsync_PostsToReportRouteAndReadsVerdictHeader()
     {
         var pdf = new byte[] { 0x25, 0x50, 0x44, 0x46 };

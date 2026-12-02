@@ -27,6 +27,9 @@ public static class McpServerBuilderExtensions
         "document. XML formats come back inline; PDF formats come back as a downloadable attachment.\n" +
         "\n" +
         "Validate\n" +
+        "• Detect Invoice File Type (detect_invoice_file): tell what a file of unknown type is (a hybrid e-invoice " +
+        "PDF, a CII or UBL e-invoice XML, a plain PDF or anything else) and which validation tool to run next. Use it " +
+        "first when sorting files, for example email attachments.\n" +
         "• Validate XML Invoice (validate_xml_invoice): check a UBL / CII / XRechnung XML document.\n" +
         "• Validate PDF Invoice (validate_pdf_invoice): check a Factur-X / ZUGFeRD hybrid PDF.\n" +
         "• Render Validation Report PDF (render_validation_report): the same check, delivered as a printable " +

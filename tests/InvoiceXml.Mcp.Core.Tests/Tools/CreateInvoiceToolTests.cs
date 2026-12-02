@@ -198,6 +198,10 @@ public class CreateInvoiceToolTests
             ExtractTarget target, byte[] content, string contentType, string fileName, CancellationToken cancellationToken = default)
             => throw new NotImplementedException();
 
+        public Task<ExtractMetaResult> ExtractMetaAsync(
+            byte[] content, string contentType, string fileName, CancellationToken cancellationToken = default)
+            => throw new NotImplementedException();
+
         public Task<DocumentArtifact> EmbedAsync(
             PdfInvoiceFormat format, byte[] pdf, string ciiXml, IReadOnlyList<ExtraRuleset>? rules, ValidationLanguage? validationLanguage, CancellationToken cancellationToken = default)
             => throw new NotImplementedException();
@@ -256,6 +260,10 @@ public class CreateInvoiceToolTests
         public Task<DocumentArtifact> ExtractAsync(
             ExtractTarget target, byte[] content, string contentType, string fileName, CancellationToken cancellationToken = default)
             => Task.FromException<DocumentArtifact>(ex);
+
+        public Task<ExtractMetaResult> ExtractMetaAsync(
+            byte[] content, string contentType, string fileName, CancellationToken cancellationToken = default)
+            => Task.FromException<ExtractMetaResult>(ex);
 
         public Task<DocumentArtifact> EmbedAsync(
             PdfInvoiceFormat format, byte[] pdf, string ciiXml, IReadOnlyList<ExtraRuleset>? rules, ValidationLanguage? validationLanguage, CancellationToken cancellationToken = default)

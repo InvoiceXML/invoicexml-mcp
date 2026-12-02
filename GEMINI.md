@@ -30,6 +30,7 @@ Landing page: `https://www.invoicexml.com/mcp-server`.
 | `validate_pdf_invoice` | Check a Factur-X / ZUGFeRD hybrid PDF and the XML embedded inside it. |
 | `render_invoice` | Turn UBL / CII / XRechnung XML into a clean, human-readable PDF preview. |
 | `extract_invoice` | Pull the structured JSON or the embedded CII XML out of a hybrid PDF, or the structured JSON out of a UBL / CII XML. |
+| `detect_invoice_file` | Tell what a file of unknown type is (hybrid e-invoice PDF, CII or UBL XML, plain PDF or other) and which validation tool to run next, for example to sort email attachments. |
 | `embed_invoice` | Combine a PDF and a CII XML into a Factur-X / ZUGFeRD hybrid PDF. |
 | `email_invoice` | Create an invoice and email it from the user's own verified domain. Sends a real email: get the user's go-ahead first. |
 | `email_embedded_invoice` | Combine a PDF and a CII XML into a hybrid PDF and email it from the user's own verified domain. Sends a real email: get the user's go-ahead first. |

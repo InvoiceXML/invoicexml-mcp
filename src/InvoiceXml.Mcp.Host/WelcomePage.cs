@@ -177,6 +177,7 @@ internal sealed class WelcomePageMiddleware
               <li><code>render_validation_report</code>: get the validation result as a printable PDF compliance report.</li>
               <li><code>render_invoice</code>: render UBL, CII or XRechnung XML as a human-readable PDF.</li>
               <li><code>extract_invoice</code>: pull the structured data or the embedded XML out of a Factur-X or ZUGFeRD PDF.</li>
+              <li><code>detect_invoice_file</code>: tell what a file is (an e-invoice or not) and which validation to run next.</li>
               <li><code>embed_invoice</code>: combine a PDF and a CII XML into a Factur-X or ZUGFeRD hybrid PDF.</li>
               <li><code>email_invoice</code>: create an invoice and email it from your own verified domain.</li>
               <li><code>email_embedded_invoice</code>: embed XML into a PDF and email the result from your own verified domain.</li>

@@ -150,6 +150,20 @@ public interface IInvoiceXmlClient
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Calls <c>POST /v1/extract/meta</c> with the supplied file uploaded as
+    /// <c>multipart/form-data</c>. Tells what a file is: a ZUGFeRD or Factur-X PDF, a CII
+    /// or UBL e-invoice (XRechnung included), or a regular PDF or other file, with the
+    /// declared profile, the validation endpoint to call next and whether the invoice
+    /// embeds attachments. Any file type can be sent; the API reads the type from the
+    /// content, not from <paramref name="contentType"/> or <paramref name="fileName"/>.
+    /// </summary>
+    Task<ExtractMetaResult> ExtractMetaAsync(
+        byte[] content,
+        string contentType,
+        string fileName,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Calls <c>POST /v1/embed/{format}</c> with the supplied PDF and CII XML
     /// uploaded as <c>multipart/form-data</c>. Returns a hybrid PDF/A-3 with the
     /// XML embedded (Factur-X or ZUGFeRD). <paramref name="rules"/> adds extra

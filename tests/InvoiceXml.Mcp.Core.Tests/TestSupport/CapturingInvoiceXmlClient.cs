@@ -212,6 +212,22 @@ internal sealed class CapturingInvoiceXmlClient : IInvoiceXmlClient
         return Task.FromResult(_artifact);
     }
 
+    public ExtractMetaResult Meta { get; set; } = new() { Type = "other" };
+
+    /// <summary>When set, the meta method fails with this after recording its arguments.</summary>
+    public Exception? MetaFailure { get; init; }
+
+    public Task<ExtractMetaResult> ExtractMetaAsync(
+        byte[] content, string contentType, string fileName, CancellationToken cancellationToken = default)
+    {
+        LastExtractContent = content;
+        LastExtractContentType = contentType;
+        LastExtractFileName = fileName;
+        return MetaFailure is { } failure
+            ? Task.FromException<ExtractMetaResult>(failure)
+            : Task.FromResult(Meta);
+    }
+
     public Task<DocumentArtifact> EmbedAsync(
         PdfInvoiceFormat format, byte[] pdf, string ciiXml, IReadOnlyList<ExtraRuleset>? rules, ValidationLanguage? validationLanguage, CancellationToken cancellationToken = default)
     {
