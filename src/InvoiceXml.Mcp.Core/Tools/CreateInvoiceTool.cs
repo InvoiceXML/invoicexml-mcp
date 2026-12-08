@@ -50,6 +50,7 @@ public sealed class CreateInvoiceTool
         "'ubl' (default, what most German receivers expect) or 'cii'. It additionally requires " +
         "buyerReference (the Leitweg-ID), seller.contact (name, phone and email), seller and buyer " +
         "electronicAddress, and paymentDetails. " +
+        "Format 'cii' takes options.schema ('d16b', 'zugferd' or 'facturx'). " +
         "options.rules ['br-fr'] also checks the French e-invoicing rules (formats 'facturx', 'cii', 'ubl'). " +
         ExtraRules.FacturXDefaultGuidance + " For 'cii' and 'ubl': " + ExtraRules.AskForFrenchNetworkGuidance + " " +
         "\n\n" +
@@ -88,6 +89,7 @@ public sealed class CreateInvoiceTool
         [Description(
             "Optional creation settings: 'language' (every format), 'profile' (UBL CIUS selection, format 'ubl' only), " +
             "'syntax' (XML syntax 'ubl' or 'cii', format 'xrechnung' only), " +
+            "'schema' ('d16b', 'zugferd' or 'facturx', format 'cii' only), " +
             "'rules' (extra national rules such as 'br-fr', formats 'facturx'/'cii'/'ubl'), and the hybrid-PDF " +
             "visual settings 'brandColor', 'logo', 'logoUrl', 'pdfUrl', 'includeAdvancedProperties' and " +
             "'footerBrand' (formats 'facturx'/'zugferd' only). Every field is optional.")]
@@ -129,7 +131,7 @@ public sealed class CreateInvoiceTool
     }
 
     /// <summary>
-    /// The create routes bill even a 400, so an unsupported rule set or a logo the API
+    /// The create routes bill even a 400, so an unsupported rule set or schema, or a logo the API
     /// would refuse is turned down here rather than spending a credit on the API's own
     /// refusal. Returns <see langword="null"/> when the options are fine.
     /// </summary>
@@ -138,6 +140,14 @@ public sealed class CreateInvoiceTool
         var rulesError = ExtraRules.Unsupported(options?.Rules, slug, "ubl", "cii", "facturx");
         if (rulesError is not null)
             return ArtifactTools.InputError("INPUT-RULES", rulesError, ["options.rules"], slug);
+
+        if (options?.Schema is not null && slug != "cii")
+        {
+            return ArtifactTools.InputError("INPUT-SCHEMA",
+                $"The 'schema' option is not available for format '{slug}'. It is supported for: cii. " +
+                "Remove 'schema' or pick format 'cii'.",
+                ["options.schema"], slug);
+        }
 
         var logoError = InlineLogo.Refused(options?.Logo, options?.LogoUrl, "options.");
         return logoError is null ? null : ArtifactTools.InputError("INPUT-LOGO", logoError, ["options.logo"], slug);

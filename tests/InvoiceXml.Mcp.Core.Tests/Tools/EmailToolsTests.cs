@@ -213,6 +213,24 @@ public class EmailToolsTests
     }
 
     [Fact]
+    public async Task EmailInvoice_RefusesSchemaOnFormatsOtherThanCiiBeforeSending()
+    {
+        var client = new CapturingInvoiceXmlClient();
+        var tool = new EmailInvoiceTool(client);
+
+        var result = await tool.EmailInvoiceAsync(
+            InvoiceFormat.Ubl,
+            new InvoiceDocument { InvoiceNumber = "42" },
+            Email,
+            new CreateInvoiceOptions { Schema = CiiSchema.FacturX },
+            CancellationToken.None);
+
+        Assert.True(result.IsError);
+        Assert.Contains("INPUT-SCHEMA", ((TextContentBlock)result.Content[0]).Text);
+        Assert.Null(client.LastEmail);
+    }
+
+    [Fact]
     public async Task EmailEmbedded_NeedsExactlyOnePdfSource()
     {
         var client = new CapturingInvoiceXmlClient();

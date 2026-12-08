@@ -95,6 +95,24 @@ public class HttpInvoiceXmlClientTests
         Assert.Contains("\"rules\":[\"br-fr\"]", handler.LastRequestBody);
     }
 
+    [Fact]
+    public async Task CreateInvoiceAsync_SendsTheCiiSchemaAsItsLowerCaseWireValue()
+    {
+        var responsePayload = "<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" />"u8.ToArray();
+        var handler = new StubHttpMessageHandler(StubHttpMessageHandler.Binary(
+            HttpStatusCode.OK, responsePayload, "application/xml", "invoice-cii-7.xml"));
+        var client = new HttpInvoiceXmlClient(BuildClient(handler));
+
+        await client.CreateInvoiceAsync(
+            InvoiceFormat.Cii,
+            new InvoiceDocument { InvoiceNumber = "7", Currency = "EUR" },
+            new CreateInvoiceOptions { Schema = CiiSchema.FacturX },
+            CancellationToken.None);
+
+        Assert.Equal("/v1/create/cii", handler.LastRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("\"schema\":\"facturx\"", handler.LastRequestBody);
+    }
+
     [Theory]
     [InlineData(InvoiceTypeCode.SelfBilledCreditNote, "SelfBilledCreditNote")]
     [InlineData(InvoiceTypeCode.SelfBilledPrepaymentInvoice, "SelfBilledPrepaymentInvoice")]
@@ -339,6 +357,7 @@ public class HttpInvoiceXmlClientTests
         // defaulting (e.g. profile peppol-bis-3) stays in charge.
         Assert.DoesNotContain("\"profile\"", handler.LastRequestBody);
         Assert.DoesNotContain("\"syntax\"", handler.LastRequestBody);
+        Assert.DoesNotContain("\"schema\"", handler.LastRequestBody);
         Assert.DoesNotContain("\"rules\"", handler.LastRequestBody);
         Assert.DoesNotContain("\"pdfUrl\"", handler.LastRequestBody);
         Assert.DoesNotContain("\"logoUrl\"", handler.LastRequestBody);

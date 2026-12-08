@@ -41,6 +41,12 @@ public sealed class CreateInvoiceOptions
     public string? Syntax { get; set; }
 
     [Description(
+        "Schema the produced CII is validated against. 'd16b' (the default) uses the generic UN/CEFACT CII " +
+        "D16B schema. 'zugferd' or 'facturx' uses the ZUGFeRD / Factur-X schema of the profile declared in " +
+        "specificationId, as the ZUGFeRD and Factur-X create endpoints do. Format 'cii' only.")]
+    public CiiSchema? Schema { get; set; }
+
+    [Description(
         "Extra national rule sets to validate on top of the format's own rules, without changing the declared " +
         "specification identifier. Allowed value: 'br-fr' (the French e-invoicing mandate's BR-FR rules, applied " +
         "by the French platforms to every domestic invoice). Formats 'facturx', 'cii' and 'ubl' only; the other " +

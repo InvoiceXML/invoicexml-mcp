@@ -15,6 +15,9 @@ public class ToolSchemaTests
     [InlineData("invoice.paymentDetails.paymentAccountIdentifier")]
     [InlineData("invoice.paymentDetails.paymentMeansCode")]
     [InlineData("invoice.paymentDetails.paymentTerms")]
+    [InlineData("invoice.paymentDetails.mandateReference")]
+    [InlineData("invoice.paymentDetails.creditorIdentifier")]
+    [InlineData("invoice.paymentDetails.debitedAccountIdentifier")]
     [InlineData("invoice.notes.subjectCode")]
     [InlineData("invoice.precedingInvoiceReferences.reference")]
     [InlineData("invoice.contractReference")]
@@ -37,6 +40,7 @@ public class ToolSchemaTests
     [InlineData("invoice.totals.paidAmount")]
     [InlineData("options.rules")]
     [InlineData("options.syntax")]
+    [InlineData("options.schema")]
     [InlineData("options.logoUrl")]
     [InlineData("options.logo")]
     [InlineData("options.footerBrand")]
@@ -87,6 +91,15 @@ public class ToolSchemaTests
         var schema = InputSchema<CreateInvoiceTool>(nameof(CreateInvoiceTool.CreateInvoiceAsync));
 
         Assert.False(TryResolve(schema, "options.version", out _));
+    }
+
+    [Fact]
+    public void CreateInvoice_CiiSchemaOffersD16bZugferdAndFacturX()
+    {
+        var schema = InputSchema<CreateInvoiceTool>(nameof(CreateInvoiceTool.CreateInvoiceAsync));
+
+        Assert.True(TryResolve(schema, "options.schema", out var ciiSchema));
+        Assert.Equal(["d16b", "facturx", "zugferd"], EnumValues(ciiSchema).Order().ToArray());
     }
 
     [Fact]

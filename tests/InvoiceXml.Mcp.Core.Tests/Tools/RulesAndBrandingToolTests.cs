@@ -56,6 +56,45 @@ public class RulesAndBrandingToolTests
     }
 
     [Theory]
+    [InlineData(InvoiceFormat.Ubl)]
+    [InlineData(InvoiceFormat.XRechnung)]
+    [InlineData(InvoiceFormat.FacturX)]
+    [InlineData(InvoiceFormat.Zugferd)]
+    public async Task CreateInvoice_RefusesSchemaOnFormatsOtherThanCiiWithoutCallingTheApi(InvoiceFormat format)
+    {
+        var client = new CapturingInvoiceXmlClient();
+        var tool = new CreateInvoiceTool(client);
+
+        var result = await tool.CreateInvoiceAsync(
+            format, new InvoiceDocument { InvoiceNumber = "1", Currency = "EUR" },
+            new CreateInvoiceOptions { Schema = CiiSchema.Zugferd }, CancellationToken.None);
+
+        Assert.True(result.IsError);
+        var block = Assert.IsType<TextContentBlock>(Assert.Single(result.Content));
+        Assert.Contains("INPUT-SCHEMA", block.Text);
+        Assert.Contains("options.schema", block.Text);
+        Assert.Null(client.LastCreateFormat);
+    }
+
+    [Theory]
+    [InlineData(CiiSchema.D16B)]
+    [InlineData(CiiSchema.Zugferd)]
+    [InlineData(CiiSchema.FacturX)]
+    public async Task CreateInvoice_ForwardsSchemaOnCii(CiiSchema ciiSchema)
+    {
+        var client = new CapturingInvoiceXmlClient();
+        var tool = new CreateInvoiceTool(client);
+
+        var result = await tool.CreateInvoiceAsync(
+            InvoiceFormat.Cii, new InvoiceDocument { InvoiceNumber = "1", Currency = "EUR" },
+            new CreateInvoiceOptions { Schema = ciiSchema }, CancellationToken.None);
+
+        Assert.False(result.IsError ?? false);
+        Assert.Equal(InvoiceFormat.Cii, client.LastCreateFormat);
+        Assert.Equal(ciiSchema, client.LastCreateOptions!.Schema);
+    }
+
+    [Theory]
     [InlineData(XmlInvoiceFormat.Ubl)]
     [InlineData(XmlInvoiceFormat.Cii)]
     public async Task ValidateXml_ForwardsRulesOnSupportedFormats(XmlInvoiceFormat format)

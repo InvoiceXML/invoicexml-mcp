@@ -35,6 +35,16 @@ public sealed class PaymentDetails
     public string? MandateReference { get; set; }
 
     [Description(
+        "SEPA creditor identifier of the seller (BT-90), e.g. 'DE98ZZZ09999999999'. Direct debit (code '59') " +
+        "only. XRechnung requires it for direct debit.")]
+    public string? CreditorIdentifier { get; set; }
+
+    [Description(
+        "IBAN of the buyer's account to be debited (BT-91). Direct debit (code '59') only. XRechnung requires " +
+        "it for direct debit.")]
+    public string? DebitedAccountIdentifier { get; set; }
+
+    [Description(
         "Payment terms in words (BT-20), e.g. 'Payable within 30 days'. When omitted the server writes a " +
         "default sentence in the invoice language (options.language).")]
     public string? PaymentTerms { get; set; }
