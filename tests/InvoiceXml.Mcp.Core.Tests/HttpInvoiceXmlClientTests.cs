@@ -194,7 +194,7 @@ public class HttpInvoiceXmlClientTests
             Buyer = new BuyerParty { Name = "Buyer AG", Identifiers = [new SchemeIdentifier { Identifier = "4000001000005", SchemeId = "0088" }] },
             Delivery = new DeliveryInformation { ActualDeliveryDate = new DateOnly(2026, 9, 30), DeliveryAddress = new DeliveryAddress { Country = "DE" } },
             InvoicingPeriod = new Period { StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2026, 9, 30) },
-            PaymentDetails = new PaymentDetails { PaymentMeansCode = "58", PaymentAccountIdentifier = "DE02120300000000202051", PaymentTerms = "Net 30" },
+            PaymentDetails = new PaymentDetails { PaymentMeansCode = "58", PaymentAccounts = [new PaymentAccount { PaymentAccountIdentifier = "DE02120300000000202051", Bic = "BYLADEM1001" }, new PaymentAccount { PaymentAccountIdentifier = "AT611904300234573201" }], PaymentTerms = "Net 30" },
             Allowances = [new DocumentAllowanceCharge { Amount = 5m, VatCategoryCode = VatCategoryCode.S, VatRate = 19m, Reason = "Discount" }],
             Charges = [new DocumentAllowanceCharge { Amount = 2m, VatCategoryCode = VatCategoryCode.S, VatRate = 19m, ReasonCode = "FC" }],
             SupportingDocuments = [new SupportingDocument { Reference = "TS-1", ExternalUri = "https://example.test/ts.pdf" }],
@@ -239,7 +239,12 @@ public class HttpInvoiceXmlClientTests
         Assert.Equal("2026-09-30", doc.GetProperty("invoicingPeriod").GetProperty("endDate").GetString());
         var payment = doc.GetProperty("paymentDetails");
         Assert.Equal("58", payment.GetProperty("paymentMeansCode").GetString());
-        Assert.Equal("DE02120300000000202051", payment.GetProperty("paymentAccountIdentifier").GetString());
+        var accounts = payment.GetProperty("paymentAccounts");
+        Assert.Equal(2, accounts.GetArrayLength());
+        Assert.Equal("DE02120300000000202051", accounts[0].GetProperty("paymentAccountIdentifier").GetString());
+        Assert.Equal("BYLADEM1001", accounts[0].GetProperty("bic").GetString());
+        Assert.Equal("AT611904300234573201", accounts[1].GetProperty("paymentAccountIdentifier").GetString());
+        Assert.False(payment.TryGetProperty("paymentAccountIdentifier", out _));
         Assert.Equal("Net 30", payment.GetProperty("paymentTerms").GetString());
         Assert.Equal(5m, doc.GetProperty("allowances")[0].GetProperty("amount").GetDecimal());
         Assert.Equal(19m, doc.GetProperty("allowances")[0].GetProperty("vatRate").GetDecimal());

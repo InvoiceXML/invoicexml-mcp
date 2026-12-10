@@ -22,14 +22,10 @@ public sealed class PaymentDetails
     [Description("Remittance information (BT-83): the reference the payer should quote, usually the invoice number.")]
     public string? RemittanceInformation { get; set; }
 
-    [Description("Payee account identifier (BT-84): the IBAN for credit transfers, or a proprietary account number.")]
-    public string? PaymentAccountIdentifier { get; set; }
-
-    [Description("Payee account name (BT-85).")]
-    public string? PaymentAccountName { get; set; }
-
-    [Description("BIC of the payee's bank (BT-86). Optional.")]
-    public string? Bic { get; set; }
+    [Description(
+        "Payee bank accounts for credit transfers (BG-17), in the order given. The first entry is the main " +
+        "account, the one the payment QR code uses.")]
+    public List<PaymentAccount>? PaymentAccounts { get; set; }
 
     [Description("SEPA direct debit mandate reference (BT-89). Direct debit (code '59') only.")]
     public string? MandateReference { get; set; }

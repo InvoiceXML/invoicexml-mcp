@@ -203,7 +203,7 @@ public class OrderAndAccountToolTests
     {
         var schema = ToolSchemaTests.InputSchema<CreateOrderTool>(nameof(CreateOrderTool.CreateOrderAsync));
 
-        Assert.True(ToolSchemaTests.TryResolve(schema, "order.paymentDetails.paymentAccountIdentifier", out _));
+        Assert.True(ToolSchemaTests.TryResolve(schema, "order.paymentDetails.paymentAccounts.paymentAccountIdentifier", out _));
         Assert.True(ToolSchemaTests.TryResolve(schema, "options.typeCode", out var typeCode));
         Assert.Equal(["220", "230", "231"], ToolSchemaTests.EnumValues(typeCode).Order().ToArray());
         Assert.True(ToolSchemaTests.TryResolve(schema, "format", out var format));

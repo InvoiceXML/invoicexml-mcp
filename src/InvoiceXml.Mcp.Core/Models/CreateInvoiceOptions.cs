@@ -86,7 +86,8 @@ public sealed class CreateInvoiceOptions
     [Description(
         "When true, the payment section of the rendered PDF face carries a payment QR code (EPC QR code, known " +
         "in Germany as GiroCode) that banking apps turn into a pre-filled SEPA credit transfer. It prints only " +
-        "when the invoice is in EUR, paymentDetails.paymentAccountIdentifier is a valid IBAN, the payment means " +
+        "when the invoice is in EUR, the first entry of paymentDetails.paymentAccounts has a valid IBAN as its " +
+        "paymentAccountIdentifier, the payment means " +
         "code is a credit transfer ('30', '42' or '58') and money is due; credit notes and self-billed invoices " +
         "never carry one. Default false. Formats 'facturx' and 'zugferd' with the built-in template only; " +
         "ignored when 'pdfUrl' is set.")]

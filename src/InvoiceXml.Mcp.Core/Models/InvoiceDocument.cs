@@ -99,7 +99,8 @@ public sealed class InvoiceDocument
     public Period? InvoicingPeriod { get; set; }
 
     [Description(
-        "Payment instructions (BG-16) and payment terms (BT-20): payment means code, IBAN, BIC, account name, " +
+        "Payment instructions (BG-16) and payment terms (BT-20): payment means code, one or more bank " +
+        "accounts (IBAN, BIC, account name), " +
         "remittance reference, direct debit mandate. Mandatory in XRechnung; recommended everywhere so the " +
         "buyer knows how to pay.")]
     public PaymentDetails? PaymentDetails { get; set; }

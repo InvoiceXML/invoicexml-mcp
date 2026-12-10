@@ -12,7 +12,9 @@ namespace InvoiceXml.Mcp.Core.Tests.Tools;
 public class ToolSchemaTests
 {
     [Theory]
-    [InlineData("invoice.paymentDetails.paymentAccountIdentifier")]
+    [InlineData("invoice.paymentDetails.paymentAccounts.paymentAccountIdentifier")]
+    [InlineData("invoice.paymentDetails.paymentAccounts.paymentAccountName")]
+    [InlineData("invoice.paymentDetails.paymentAccounts.bic")]
     [InlineData("invoice.paymentDetails.paymentMeansCode")]
     [InlineData("invoice.paymentDetails.paymentTerms")]
     [InlineData("invoice.paymentDetails.mandateReference")]
